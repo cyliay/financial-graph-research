@@ -1,0 +1,53 @@
+{
+  "run_at": "2026-11-02T12:28:00",
+  "command": "PG_DSN=\"host=127.0.0.1 port=5433 dbname=financial_network_full user=research password=<POSTGRES_PASSWORD> options='-c plan_cache_mode=force_custom_plan'\" NEO4J_URI='bolt://127.0.0.1:7688' .venv/Scripts/python.exe benchmarks/run_benchmark.py",
+  "benchmark": {
+    "script": "results/full_5m_custom_plan/run_benchmark.py (identical to the baseline and full_5m copies)",
+    "random_accounts": 20,
+    "hub_accounts": 5,
+    "warmup_runs": 3,
+    "timed_runs_per_account": 10,
+    "timed_runs_whole_graph_query": 20,
+    "timing": "client-side wall clock per query incl. fetching all rows, one connection per engine, localhost",
+    "start_accounts": "results/full_5m_custom_plan/start_accounts.csv (identical to full_5m)",
+    "duration": "5 min 10 s"
+  },
+  "dataset": {
+    "file": "data/transactions_full.csv",
+    "sha256": "427d6bedc407099db696bcca7c9b628241fcd2bf4909cd44707086d4c8f97481",
+    "rows": 5078345,
+    "built_by": "scripts/prepare_full_data.py (scripts/prepare_data.py unchanged, no row limit)",
+    "source": "IBM AML HI-Small_Trans.csv",
+    "import_and_validation": "results/full_import/"
+  },
+  "postgres": {
+    "version": "PostgreSQL 18.6 (image postgres:18), same container as the baseline",
+    "database": "financial_network_full",
+    "shared_buffers": "128MB",
+    "mem_limit": "2g",
+    "plan_cache_mode": "force_custom_plan (set per connection via PG_DSN options; the only difference from full_5m)",
+    "client_prepare_threshold": "5 (psycopg default)",
+    "schema": "sql/full/01_create_schema.sql (amounts NUMERIC(20,6); otherwise as baseline)",
+    "indexes": "sql/02_create_indexes.sql (transactions_pkey, transactions_from_idx, transactions_to_idx)",
+    "size": "882 MB"
+  },
+  "neo4j": {
+    "version": "Neo4j 5.26.32 community (image neo4j:5.26-community)",
+    "container": "financial-neo4j-full (volume neo4j_full_data, bolt 7688)",
+    "heap": "512m initial / 2G max",
+    "pagecache": "1G (store is 1.3 GB)",
+    "mem_limit": "4g",
+    "model": "(:Account {account_key})-[:TRANSFER {...}]->(:Account), 515,088 accounts, 5,078,345 transfers",
+    "constraints": [
+      "account_key_unique",
+      "transfer_id_unique"
+    ]
+  },
+  "other_containers_running": "financial-postgres, financial-neo4j-full, and the unrelated mita-ai-knowledge-assistant stack; the 100k financial-neo4j was stopped",
+  "client": {
+    "python": "3.14.7",
+    "psycopg": "3.3.6",
+    "neo4j_driver": "6.4.1",
+    "os": "Windows 11 Pro, Docker Desktop (8 GB)"
+  }
+}

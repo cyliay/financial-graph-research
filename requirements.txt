@@ -1,0 +1,10 @@
+# Python 3.14.7
+# Install: .venv/Scripts/python.exe -m pip install -r requirements.txt
+# Versions pinned for reproducibility.
+
+# Database drivers
+psycopg[binary]==3.3.6
+neo4j==6.4.1
+
+# Visualization
+matplotlib==3.11.2

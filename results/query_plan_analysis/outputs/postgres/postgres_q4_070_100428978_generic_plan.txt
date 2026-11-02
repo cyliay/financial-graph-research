@@ -1,0 +1,50 @@
+-- Q4, start account 070:100428978, plan_cache_mode = force_generic_plan (as in results/full_5m)
+
+            SELECT count(*) FROM (
+                SELECT DISTINCT t1.to_bank, t1.to_account, t2.to_bank, t2.to_account
+                FROM transactions t1
+                JOIN transactions t2
+                  ON t2.from_bank = t1.to_bank AND t2.from_account = t1.to_account
+                JOIN transactions t3
+                  ON t3.from_bank = t2.to_bank AND t3.from_account = t2.to_account
+                WHERE t1.from_bank = $1 AND t1.from_account = $2
+                  AND t3.to_bank = $1 AND t3.to_account = $2
+                  AND (t1.to_bank, t1.to_account) <> ($1, $2)
+                  AND (t2.to_bank, t2.to_account) <> ($1, $2)
+                  AND (t1.to_bank, t1.to_account) <> (t2.to_bank, t2.to_account)
+            ) cycles
+        
+
+Aggregate  (cost=17.53..17.54 rows=1 width=8) (actual time=1602.757..1602.759 rows=1.00 loops=1)
+  Buffers: shared hit=1089088
+  ->  Unique  (cost=9.36..17.52 rows=1 width=34) (actual time=1602.754..1602.756 rows=0.00 loops=1)
+        Buffers: shared hit=1089088
+        ->  Incremental Sort  (cost=9.36..17.50 rows=2 width=34) (actual time=1602.753..1602.755 rows=0.00 loops=1)
+              Sort Key: t1.to_bank, t1.to_account, t2.to_bank, t2.to_account
+              Presorted Key: t1.to_bank, t1.to_account
+              Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+              Buffers: shared hit=1089088
+              ->  Nested Loop  (cost=1.30..17.41 rows=1 width=34) (actual time=1602.745..1602.747 rows=0.00 loops=1)
+                    Buffers: shared hit=1089088
+                    ->  Nested Loop  (cost=0.86..16.93 rows=1 width=34) (actual time=0.036..192.498 rows=322984.00 loops=1)
+                          Buffers: shared hit=120136
+                          ->  Index Only Scan using transactions_from_idx on transactions t1  (cost=0.43..8.46 rows=1 width=17) (actual time=0.025..4.371 rows=20497.00 loops=1)
+                                Index Cond: ((from_bank = $1) AND (from_account = $2))
+                                Filter: ((to_bank <> $1) OR (to_account <> $2))
+                                Heap Fetches: 0
+                                Index Searches: 1
+                                Buffers: shared hit=3772
+                          ->  Index Only Scan using transactions_from_idx on transactions t2  (cost=0.43..8.46 rows=1 width=33) (actual time=0.005..0.007 rows=15.76 loops=20497)
+                                Index Cond: ((from_bank = t1.to_bank) AND (from_account = t1.to_account))
+                                Filter: (((to_bank <> $1) OR (to_account <> $2)) AND ((t1.to_bank <> to_bank) OR (t1.to_account <> to_account)))
+                                Rows Removed by Filter: 1
+                                Heap Fetches: 0
+                                Index Searches: 20497
+                                Buffers: shared hit=116364
+                    ->  Index Only Scan using transactions_from_idx on transactions t3  (cost=0.43..0.47 rows=1 width=16) (actual time=0.004..0.004 rows=0.00 loops=322984)
+                          Index Cond: ((from_bank = t2.to_bank) AND (from_account = t2.to_account) AND (to_bank = $1) AND (to_account = $2))
+                          Heap Fetches: 0
+                          Index Searches: 322984
+                          Buffers: shared hit=968952
+Planning Time: 0.015 ms
+Execution Time: 1602.848 ms

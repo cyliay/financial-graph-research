@@ -1,0 +1,20 @@
+// Q4, start account 070:100428978
+PROFILE 
+            MATCH (a:Account {account_key: $key})-[:TRANSFER]->(b)-[:TRANSFER]->(c)-[:TRANSFER]->(a)
+            WHERE a <> b AND b <> c AND a <> c
+            RETURN count(DISTINCT b.account_key + '|' + c.account_key)
+        
+
+runtime=SLOTTED planner=COST total_dbHits=0 result_available_after_ms=51 consumed_after_ms=315 global_memory_bytes=22912
+ProduceResults@neo4j                     rows=        1 dbHits=        0 time_ms=    0.00  `count(DISTINCT b.account_key + '|' + c.account_key)`
+  EagerAggregation@neo4j                   rows=        1 dbHits=        0 time_ms=    0.00  count(DISTINCT (b.account_key + $autostring_0) + c.account_key) AS `count(DISTINCT b.account_key + '|' + c.account_key)`
+    Filter@neo4j                             rows=        0 dbHits=        0 time_ms=    0.00  NOT anon_2 = anon_1 AND NOT anon_2 = anon_0
+      NodeHashJoin@neo4j                       rows=        0 dbHits=        0 time_ms=    0.00  a, c
+        Filter@neo4j                             rows=      150 dbHits=        0 time_ms=    0.00  NOT a = c
+          Expand(All)@neo4j                        rows=      150 dbHits=      152 time_ms=    0.00  (a)<-[anon_2:TRANSFER]-(c)
+            NodeUniqueIndexSeek@neo4j                rows=        1 dbHits=        2 time_ms=    0.00  UNIQUE a:Account(account_key) WHERE account_key = $key
+        Filter@neo4j                             rows=   322984 dbHits=        0 time_ms=    0.00  NOT b = c AND NOT anon_1 = anon_0
+          Expand(All)@neo4j                        rows=   349304 dbHits=   725112 time_ms=    0.00  (b)-[anon_1:TRANSFER]->(c)
+            Filter@neo4j                             rows=    20497 dbHits=        0 time_ms=    0.00  NOT a = b
+              Expand(All)@neo4j                        rows=    20497 dbHits=    20499 time_ms=    0.00  (a)-[anon_0:TRANSFER]->(b)
+                NodeUniqueIndexSeek@neo4j                rows=        1 dbHits=        2 time_ms=    0.00  UNIQUE a:Account(account_key) WHERE account_key = $key

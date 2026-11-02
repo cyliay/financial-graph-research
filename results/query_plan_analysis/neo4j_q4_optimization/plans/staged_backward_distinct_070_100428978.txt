@@ -1,0 +1,22 @@
+// staged_backward_distinct, start account 070:100428978, result 0
+
+            MATCH (a:Account {account_key: $key})<-[:TRANSFER]-(c)
+            WHERE a <> c
+            WITH DISTINCT a, c
+            MATCH (c)<-[:TRANSFER]-(b)
+            WHERE b <> c AND a <> b
+            WITH DISTINCT a, b, c
+            MATCH (a)-[:TRANSFER]->(b)
+            RETURN count(DISTINCT b.account_key + '|' + c.account_key)
+
+total_dbHits=380 largest_intermediate_rows=150
+ProduceResults           est=      1.0 rows=        1 dbHits=        0  `count(DISTINCT b.account_key + '|' + c.account_key)`
+  EagerAggregation         est=      1.0 rows=        1 dbHits=        0  count(DISTINCT (b.account_key + $autostring_0) + c.account_key) AS `count(DISTINCT b.account_key + '|' + c.account_key)`
+    Expand(Into)             est=      0.0 rows=        0 dbHits=        0  (a)-[anon_2:TRANSFER]->(b)
+      Distinct                 est=     64.0 rows=        0 dbHits=        0  a, b, c
+        Filter                   est=     67.3 rows=        0 dbHits=        0  NOT b = c AND NOT a = b
+          Expand(All)              est=     83.1 rows=        0 dbHits=      226  (c)<-[anon_1:TRANSFER]-(b)
+            Distinct                 est=      8.4 rows=       75 dbHits=        0  a, c
+              Filter                   est=      8.9 rows=      150 dbHits=        0  NOT a = c
+                Expand(All)              est=      9.9 rows=      150 dbHits=      152  (a)<-[anon_0:TRANSFER]-(c)
+                  NodeUniqueIndexSeek      est=      1.0 rows=        1 dbHits=        2  UNIQUE a:Account(account_key) WHERE account_key = $key

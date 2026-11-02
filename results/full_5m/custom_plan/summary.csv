@@ -1,0 +1,19 @@
+query,start_group,engine,runs,median_ms,p95_ms,mean_ms,result_mismatches
+q1_account_summary,random,postgres,200,1.099,1.729,1.176,0
+q1_account_summary,random,neo4j,200,4.093,5.63,4.167,0
+q1_account_summary,hub,postgres,50,9.364,146.955,41.89,0
+q1_account_summary,hub,neo4j,50,26.123,195.962,74.107,0
+q2_reach_2_hops,random,postgres,200,1.05,1.316,1.089,0
+q2_reach_2_hops,random,neo4j,200,3.821,5.674,4.076,0
+q2_reach_2_hops,hub,postgres,50,88.498,485.391,199.17,0
+q2_reach_2_hops,hub,neo4j,50,15.082,138.416,50.694,0
+q3_reach_3_hops,random,postgres,200,1.198,1.579,1.239,0
+q3_reach_3_hops,random,neo4j,200,3.055,4.78,3.205,0
+q3_reach_3_hops,hub,postgres,50,138.439,1522.264,559.186,0
+q3_reach_3_hops,hub,neo4j,50,24.668,259.184,97.023,0
+q4_cycles_3,random,postgres,200,1.728,5.135,2.197,0
+q4_cycles_3,random,neo4j,200,2.871,3.72,2.957,0
+q4_cycles_3,hub,postgres,50,2.429,5.921,3.398,0
+q4_cycles_3,hub,neo4j,50,144.332,1477.499,591.316,0
+q5_top_fan_out,whole graph,postgres,20,5171.757,6161.758,5316.162,0
+q5_top_fan_out,whole graph,neo4j,20,2179.109,2994.387,2334.467,0

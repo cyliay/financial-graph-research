@@ -1,0 +1,21 @@
+// hint_join_on_b, start account 0222:811D80C30, result 28
+
+            MATCH (a:Account {account_key: $key})-[:TRANSFER]->(b)-[:TRANSFER]->(c)-[:TRANSFER]->(a)
+            USING JOIN ON b
+            WHERE a <> b AND b <> c AND a <> c
+            RETURN count(DISTINCT b.account_key + '|' + c.account_key)
+        
+
+total_dbHits=1176 largest_intermediate_rows=492
+ProduceResults           est=      1.0 rows=        1 dbHits=        0  `count(DISTINCT b.account_key + '|' + c.account_key)`
+  EagerAggregation         est=      1.0 rows=        1 dbHits=      144  count(DISTINCT (b.account_key + $autostring_0) + c.account_key) AS `count(DISTINCT b.account_key + '|' + c.account_key)`
+    Filter                   est=      0.0 rows=       44 dbHits=        0  NOT anon_2 = anon_0 AND NOT anon_1 = anon_0
+      NodeHashJoin             est=      0.0 rows=       44 dbHits=        0  a, b
+        Filter                   est=      8.9 rows=        9 dbHits=        0  NOT a = b
+          Expand(All)              est=      9.9 rows=       11 dbHits=       41  (a)-[anon_0:TRANSFER]->(b)
+            NodeUniqueIndexSeek      est=      1.0 rows=        1 dbHits=        2  UNIQUE a:Account(account_key) WHERE account_key = $key
+        Filter                   est=     87.5 rows=      340 dbHits=        0  NOT b = c AND NOT anon_2 = anon_1
+          Expand(All)              est=     87.5 rows=      492 dbHits=      946  (c)<-[anon_1:TRANSFER]-(b)
+            Filter                   est=      8.9 rows=       29 dbHits=        0  NOT a = c
+              Expand(All)              est=      9.9 rows=       31 dbHits=       41  (a)<-[anon_2:TRANSFER]-(c)
+                NodeUniqueIndexSeek      est=      1.0 rows=        1 dbHits=        2  UNIQUE a:Account(account_key) WHERE account_key = $key

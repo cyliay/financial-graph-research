@@ -1,0 +1,44 @@
+-- q5_top_fan_out (whole graph)
+
+            SELECT from_bank || ':' || from_account AS k,
+                   count(DISTINCT (to_bank, to_account)) AS n
+            FROM transactions
+            WHERE (from_bank, from_account) <> (to_bank, to_account)
+            GROUP BY from_bank, from_account
+            ORDER BY n DESC, (from_bank || ':' || from_account) COLLATE "C"
+            LIMIT 10
+        
+
+Limit  (cost=363350.43..363350.45 rows=10 width=88) (actual time=5577.381..5577.384 rows=10.00 loops=1)
+  Output: (((from_bank || ':'::text) || from_account)), (count(DISTINCT (ROW(to_bank, to_account)))), ((((from_bank || ':'::text) || from_account))::text), from_bank, from_account
+  Buffers: shared hit=1086950, temp read=2639 written=2645
+  ->  Sort  (cost=363350.43..364620.22 rows=507919 width=88) (actual time=5571.248..5571.250 rows=10.00 loops=1)
+        Output: (((from_bank || ':'::text) || from_account)), (count(DISTINCT (ROW(to_bank, to_account)))), ((((from_bank || ':'::text) || from_account))::text), from_bank, from_account
+        Sort Key: (count(DISTINCT (ROW(transactions.to_bank, transactions.to_account)))) DESC, (((transactions.from_bank || ':'::text) || transactions.from_account)) COLLATE "C"
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=1086950, temp read=2639 written=2645
+        ->  GroupAggregate  (cost=0.89..352374.48 rows=507919 width=88) (actual time=0.421..5513.249 rows=305756.00 loops=1)
+              Output: ((from_bank || ':'::text) || from_account), count(DISTINCT (ROW(to_bank, to_account))), ((from_bank || ':'::text) || from_account), from_bank, from_account
+              Group Key: transactions.from_bank, transactions.from_account
+              Buffers: shared hit=1086950, temp read=2639 written=2645
+              ->  Incremental Sort  (cost=0.89..304123.16 rows=5079059 width=33) (actual time=0.178..3936.224 rows=4487133.00 loops=1)
+                    Output: from_bank, from_account, to_bank, to_account, (ROW(to_bank, to_account))
+                    Sort Key: transactions.from_bank, transactions.from_account, (ROW(transactions.to_bank, transactions.to_account))
+                    Presorted Key: transactions.from_bank, transactions.from_account
+                    Full-sort Groups: 75074  Sort Method: quicksort  Average Memory: 30kB  Peak Memory: 30kB
+                    Pre-sorted Groups: 42331  Sort Methods: quicksort, external merge  Average Memory: 33kB  Peak Memory: 34kB  Average Disk: 4kB  Peak Disk: 13120kB
+                    Buffers: shared hit=1086950, temp read=2639 written=2645
+                    ->  Index Only Scan using transactions_from_idx on public.transactions  (cost=0.43..146116.14 rows=5079059 width=33) (actual time=0.042..1176.936 rows=4487133.00 loops=1)
+                          Output: from_bank, from_account, to_bank, to_account, ROW(to_bank, to_account)
+                          Filter: ((transactions.from_bank <> transactions.to_bank) OR (transactions.from_account <> transactions.to_account))
+                          Rows Removed by Filter: 591212
+                          Heap Fetches: 0
+                          Index Searches: 1
+                          Buffers: shared hit=1086950
+Settings: plan_cache_mode = 'force_custom_plan'
+Planning Time: 0.174 ms
+JIT:
+  Functions: 8
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 0.709 ms (Deform 0.149 ms), Inlining 0.000 ms, Optimization 0.261 ms, Emission 5.876 ms, Total 6.846 ms
+Execution Time: 5578.210 ms

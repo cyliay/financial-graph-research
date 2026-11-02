@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Graph Lab</title>
+<meta name="description" content="PostgreSQL vs Neo4j on 5,078,345 IBM AML financial transactions: benchmark results, execution plans and the queries behind them.">
+<meta name="theme-color" content="#081322">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23081322'/%3E%3Ccircle cx='9' cy='10' r='3' fill='%237CAAFF'/%3E%3Ccircle cx='23' cy='9' r='3' fill='%2370E2C0'/%3E%3Ccircle cx='16' cy='23' r='4' fill='%2370E2C0'/%3E%3Cpath d='M9 10L16 23L23 9' stroke='%2370E2C0' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="10" r="3" fill="#7CAAFF"/><circle cx="23" cy="9" r="3" fill="#70E2C0"/><circle cx="16" cy="23" r="4" fill="#70E2C0"/><path d="M9 10L16 23L23 9" stroke="#70E2C0" stroke-width="1.5" fill="none"/></svg>
+      Financial Graph Lab
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#question">Question</a>
+      <a href="#explorer">Performance</a>
+      <a href="#plans">Behind the query</a>
+      <a href="#library">Queries</a>
+      <a href="#method">Method</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="eyebrow">PostgreSQL vs Neo4j · IBM AML dataset</span>
+      <h1>Follow the money. <span class="accent">Measure the graph.</span></h1>
+      <p class="lede">What happens when <span data-fill="tx-words">5 million</span> financial transactions meet two fundamentally different database architectures?</p>
+      <div class="stats">
+        <div class="card stat"><div class="stat-value" data-fill="tx-short">–</div><div class="stat-label">Transactions</div></div>
+        <div class="card stat"><div class="stat-value" data-fill="acct-short">–</div><div class="stat-label">Accounts</div></div>
+        <div class="card stat"><div class="stat-value" data-fill="q-count">–</div><div class="stat-label">Query pairs</div></div>
+      </div>
+    </div>
+    <div class="card network-card reveal">
+      <div class="network-head">
+        <span class="tag live">Transaction network</span>
+        <span class="pill">Hub structure</span>
+      </div>
+      <svg id="network" viewBox="0 0 560 400" role="img" aria-label="Animated illustration of accounts as nodes and transfers as edges, with a few hub accounts sending money to many others."></svg>
+      <p class="network-caption">Illustration of the hub structure, not a plot of the real data. In the full dataset, the busiest account sends to <span data-fill="max-out">14,230</span> distinct receivers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 01 Question -->
+<section id="question">
+  <div class="wrap">
+    <span class="eyebrow reveal">01 · The central question</span>
+    <h2 class="reveal">Is a graph database always faster?</h2>
+    <p class="lede reveal">Both engines hold the same transactions and answer the same five questions, checked to return identical results. One stores rows and joins them through B-tree indexes. The other stores each transfer as a relationship and walks from node to node.</p>
+
+    <div class="versus">
+      <article class="card engine-card pg reveal">
+        <div class="engine-kicker">PostgreSQL 18 · relational</div>
+        <h3>Rows &amp; joins</h3>
+        <p>One <code>transactions</code> table. Every hop is an index search on sender or receiver.</p>
+        <ul class="engine-wins" id="wins-pg"></ul>
+      </article>
+      <article class="card engine-card neo reveal">
+        <div class="engine-kicker">Neo4j 5.26 · graph</div>
+        <h3>Nodes &amp; relationships</h3>
+        <p><code>(:Account)-[:TRANSFER]-&gt;(:Account)</code>. Every hop follows relationships stored with each node.</p>
+        <ul class="engine-wins" id="wins-neo"></ul>
+      </article>
+    </div>
+
+    <div class="card answer reveal">
+      <div class="answer-big">No.</div>
+      <p id="answer-text"></p>
+    </div>
+
+    <div class="card matrix-wrap reveal">
+      <table class="matrix" id="matrix" aria-label="Faster engine per query and scenario, by median time"></table>
+      <p class="matrix-note">Faster engine by median time, with the speed-up. Q5 scans the whole graph, so it has no random/hub split. Hover a cell to see both medians.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 Explorer -->
+<section id="explorer">
+  <div class="wrap">
+    <span class="eyebrow reveal">02 · Performance explorer</span>
+    <h2 class="reveal">Five questions, two engines.</h2>
+    <p class="lede reveal">Median time per query, measured from Python over localhost, including fetching every row. Switch the dataset, the start accounts and Postgres's plan caching.</p>
+
+    <div class="controls reveal" role="group" aria-label="Chart filters">
+      <div>
+        <span class="control-label" id="lab-ds">Dataset</span>
+        <div class="seg" aria-labelledby="lab-ds" data-control="dataset">
+          <button type="button" data-value="5m" aria-pressed="true">Full 5M</button>
+          <button type="button" data-value="100k" aria-pressed="false">100k sample</button>
+        </div>
+      </div>
+      <div>
+        <span class="control-label" id="lab-grp">Start accounts</span>
+        <div class="seg" aria-labelledby="lab-grp" data-control="group">
+          <button type="button" data-value="hub" aria-pressed="true">Hubs</button>
+          <button type="button" data-value="random" aria-pressed="false">Random</button>
+        </div>
+      </div>
+      <div>
+        <span class="control-label" id="lab-plan">Postgres plans</span>
+        <div class="seg" aria-labelledby="lab-plan" data-control="plan">
+          <button type="button" data-value="default" aria-pressed="true">Default</button>
+          <button type="button" data-value="custom" aria-pressed="false">Account-specific</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card perf reveal">
+      <div class="perf-top">
+        <div class="legend" aria-hidden="true"><span class="l-pg"><i></i>PostgreSQL</span><span class="l-neo"><i></i>Neo4j</span></div>
+        <button type="button" class="link-btn" id="toggle-table" aria-pressed="false">Show as table</button>
+      </div>
+      <p class="run-note" id="run-note"></p>
+      <div id="chart"></div>
+      <div id="chart-table" class="table-scroll" hidden></div>
+      <p class="chart-foot">Bars are scaled within each query, so lengths compare the two engines, not different queries. Every query returned identical results in both engines (0 mismatches). Hover a bar for p95, mean and run count.</p>
+    </div>
+
+    <div class="card insight reveal"><p id="insight"></p></div>
+  </div>
+</section>
+
+<!-- 03 Plans -->
+<section id="plans">
+  <div class="wrap">
+    <span class="eyebrow reveal">03 · Behind the query</span>
+    <h2 class="reveal">The plan decides, not the engine.</h2>
+    <p class="lede reveal">Execution plans from <code>EXPLAIN (ANALYZE, BUFFERS)</code> and Neo4j <code>PROFILE</code> on the full dataset, at the representative hub. Bars show rows produced by each operator on a log scale shared by both engines.</p>
+    <div class="tabs reveal" role="tablist" aria-label="Execution plans" id="plan-tabs"></div>
+    <div id="plan-view" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 04 Library -->
+<section id="library">
+  <div class="wrap">
+    <span class="eyebrow reveal">04 · Query library</span>
+    <h2 class="reveal">Same question, two languages.</h2>
+    <p class="lede reveal">The exact SQL and Cypher that were benchmarked, copied from <code>benchmarks/run_benchmark.py</code>. Parameters are filled per start account.</p>
+    <div class="tabs reveal" role="tablist" aria-label="Queries" id="query-tabs"></div>
+    <div id="query-view"></div>
+  </div>
+</section>
+
+<!-- 05 Method -->
+<section id="method">
+  <div class="wrap">
+    <span class="eyebrow reveal">05 · Research methodology</span>
+    <h2 class="reveal">How it was measured, and what it can't tell you.</h2>
+    <div class="method-grid">
+      <ol class="card timeline reveal" id="timeline"></ol>
+      <div class="side-stack">
+        <div class="card topo reveal">
+          <h4>Why the full dataset matters</h4>
+          <p class="sub">Share of accounts in the largest connected component, by sample size.</p>
+          <div id="topo"></div>
+          <p class="sub" id="topo-note" style="margin:14px 0 0"></p>
+        </div>
+        <div class="card limits reveal">
+          <h4>Limitations</h4>
+          <p class="sub">Read the numbers with these in mind.</p>
+          <ul id="limits"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="card setup reveal" id="setup"></div>
+  </div>
+</section>
+
+<!-- 06 Evidence -->
+<section id="evidence">
+  <div class="wrap">
+    <span class="eyebrow reveal">06 · Evidence</span>
+    <h2 class="reveal">Every number has a file.</h2>
+    <p class="lede reveal">This site is generated from the repository's results. Each figure links back to the raw data, configs and reports on GitHub.</p>
+    <div class="evidence" id="evidence-grid"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Financial Graph Lab · PostgreSQL 18 vs Neo4j 5.26 Community · IBM AML HI-Small</span>
+    <span>Data: <code>docs/data/site-data.json</code>, generated by <code>docs/tools/export_site_data.py</code></span>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="data/site-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

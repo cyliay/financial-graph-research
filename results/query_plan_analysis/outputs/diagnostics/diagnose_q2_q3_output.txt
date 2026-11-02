@@ -1,0 +1,19 @@
+collation: ('en_US.utf8', 'c')
+
+-- 2. unchanged SQL, execution time (median of 5 after 2 warm-ups)
+q2_reach_2_hops: default 70.2 ms | enable_sort=off 30.9 ms  (operators then: ['Append', 'HashAggregate', 'Unique'])
+q3_reach_3_hops: default 191.7 ms | enable_sort=off 80.4 ms  (operators then: ['Append', 'HashAggregate', 'Unique'])
+
+-- 3. isolated sort of the hop-2 rows (30,366 rows)
+rows: 30366
+ORDER BY, database collation     sort+unique 36.9 ms
+ORDER BY, COLLATE "C"            sort+unique 24.0 ms
+
+-- 4. relationships to read (transfers out of each expanded account)
+hub out-transfers                                          20497
+h1 accounts                                                 1776
+out-transfers of h1                                        30366
+h2 accounts (SQL frontier, hop 3)                           3610
+out-transfers of h2                                        57732
+accounts first reached at hop 2 (BFS frontier, hop 3)       2079
+out-transfers of those                                     31978

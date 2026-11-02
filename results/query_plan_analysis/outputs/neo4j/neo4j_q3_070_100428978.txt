@@ -1,0 +1,13 @@
+// q3_reach_3_hops, start account 070:100428978
+PROFILE 
+            MATCH (a:Account {account_key: $key})-[:TRANSFER*1..3]->(b)
+            WHERE b <> a
+            RETURN count(DISTINCT b)
+        
+
+runtime=SLOTTED total_dbHits=146360 profiled_consumed_after_ms=26 global_memory_bytes=208144
+ProduceResults@neo4j                 est=       1.0 rows=        1 dbHits=        0 mem=        0  `count(DISTINCT b)`
+  EagerAggregation@neo4j               est=       1.0 rows=        1 dbHits=        0 mem=       24  count(b) AS `count(DISTINCT b)`
+    Filter@neo4j                         est=     932.4 rows=     5871 dbHits=        0 mem=           NOT b = a
+      VarLengthExpand(Pruning,BFS,All)@neo4j est=    1036.0 rows=     5871 dbHits=   146358 mem=   208056  (a)-[:TRANSFER*..3]->(b) 
+        NodeUniqueIndexSeek@neo4j            est=       1.0 rows=        1 dbHits=        2 mem=           UNIQUE a:Account(account_key) WHERE account_key = $key

@@ -1,0 +1,69 @@
+{
+  "validated_at": "2026-11-02T11:59:39",
+  "csv": "data\\transactions_full.csv",
+  "expected_from_csv": {
+    "transactions": 5078345,
+    "self_transfers": 591212,
+    "laundering": 5177,
+    "sum_amount_paid": "22899645860702.707573",
+    "sum_amount_received": "30412817094323.869350",
+    "min_id": 1,
+    "max_id": 5078345,
+    "unique_ids": 5078345,
+    "accounts": 515088
+  },
+  "postgres_full": {
+    "transactions": 5078345,
+    "unique_ids": 5078345,
+    "min_id": 1,
+    "max_id": 5078345,
+    "accounts": 515088,
+    "self_transfers": 591212,
+    "laundering": 5177,
+    "sum_amount_paid": "22899645860702.707573",
+    "sum_amount_received": "30412817094323.869350",
+    "amounts_with_more_than_2_decimals": 145670,
+    "indexes": [
+      "transactions_from_idx",
+      "transactions_pkey",
+      "transactions_to_idx"
+    ],
+    "database_size": "890 MB"
+  },
+  "neo4j_full": {
+    "transactions": 5078345,
+    "unique_ids": 5078345,
+    "min_id": 1,
+    "max_id": 5078345,
+    "accounts": 515088,
+    "accounts_without_transfers": 0,
+    "self_transfers": 591212,
+    "laundering": 5177,
+    "sum_amount_paid": 22899645860698.848,
+    "sum_amount_received": 30412817094319.89,
+    "other_labels_or_types": [
+      "Account",
+      "TRANSFER"
+    ],
+    "constraints": [
+      "account_key_unique",
+      "transfer_id_unique"
+    ]
+  },
+  "cross_engine_sample": {
+    "sample_size": 1000,
+    "seed": 42,
+    "mismatches": []
+  },
+  "baseline_100k": {
+    "postgres_rows_and_unique_ids": [
+      100000,
+      100000
+    ],
+    "neo4j_accounts_and_transfers": [
+      81352,
+      100000
+    ]
+  },
+  "all_checks_passed": true
+}

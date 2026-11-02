@@ -1,0 +1,121 @@
+{
+ "_note": "Execution-plan figures transcribed from results/query_plan_analysis/reports/. Each tab names its source. Rows and db hits are from EXPLAIN (ANALYZE) and PROFILE on the full 5M dataset; ms are per-operator times where the engine reports them (Neo4j Community does not).",
+ "tabs": [
+  {
+   "id": "q4",
+   "label": "Q4 · cycles",
+   "query": "q4_cycles_3",
+   "source": "results/query_plan_analysis/reports/q4.md",
+   "hub": "070:100428978",
+   "headline": "Direction, not engine speed",
+   "finding": "Postgres's custom plan starts from the 150 transfers into the hub and finds that no cycle can close, so the third leg never runs. Neo4j starts from the 20,497 transfers out of the hub and builds 349,304 two-hop rows before joining them to nothing.",
+   "postgres": {
+    "title": "PostgreSQL · custom plan",
+    "total": "0.78 ms execution + 1.09 ms planning",
+    "work": "604 buffer hits, all index-only",
+    "steps": [
+     {"op": "Index Only Scan", "obj": "transactions_to_idx · t3", "detail": "transfers into the hub", "rows": 150},
+     {"op": "Index Only Scan", "obj": "transactions_to_idx · t2", "detail": "150 searches: who pays the hub's senders?", "rows": 0},
+     {"op": "Index Only Scan", "obj": "transactions_from_idx · t1", "detail": "the hub's 20,497 outgoing transfers", "rows": null, "never": true},
+     {"op": "Sort → Unique → Aggregate", "obj": "", "detail": "count of distinct cycles", "rows": 0}
+    ]
+   },
+   "neo4j": {
+    "title": "Neo4j · PROFILE",
+    "total": "157 ms unprofiled median (315 ms under PROFILE)",
+    "work": "745,767 db hits, 97% in the second-hop expand",
+    "steps": [
+     {"op": "NodeUniqueIndexSeek", "obj": "account_key_unique", "detail": "find the hub (once per branch)", "rows": 1},
+     {"op": "Expand", "obj": "(a)<-[:TRANSFER]-(c)", "detail": "build side: transfers into the hub", "rows": 150, "dbhits": 154},
+     {"op": "Expand", "obj": "(a)-[:TRANSFER]->(b)", "detail": "probe side: transfers out of the hub", "rows": 20497, "dbhits": 20501},
+     {"op": "Expand", "obj": "(b)-[:TRANSFER]->(c)", "detail": "second hop", "rows": 349304, "dbhits": 725112},
+     {"op": "Filter", "obj": "b <> c, distinct relationships", "detail": "", "rows": 322984},
+     {"op": "NodeHashJoin", "obj": "on (a, c)", "detail": "no forward path meets an incoming one", "rows": 0}
+    ]
+   },
+   "callouts": [
+    {"value": "1,427 ms", "label": "Postgres under its generic plan walks forward like Neo4j: the same 322,984 two-hop rows, 1,089,088 buffer hits."},
+    {"value": "11.5×", "label": "Parallel transfers: the 20,497 first-hop transfers go to only 1,776 distinct accounts, and Neo4j expands each one per transfer."},
+    {"value": "In vs out", "label": "Postgres's cost follows the hub's in-degree; Neo4j's follows its two-hop out-reach. Neither planner knew it was looking at a hub."}
+   ]
+  },
+  {
+   "id": "q2",
+   "label": "Q2/Q3 · reach",
+   "query": "q2_reach_2_hops",
+   "source": "results/query_plan_analysis/reports/q2_q3.md",
+   "hub": "070:100428978",
+   "headline": "De-duplication, not traversal",
+   "finding": "Both engines read the same 50,863 transfers. Postgres then removes duplicate accounts by sorting text keys, which takes more than half its time. Neo4j's breadth-first expand removes duplicates while it walks.",
+   "postgres": {
+    "title": "PostgreSQL · Q2 custom plan",
+    "total": "72.7 ms execution",
+    "work": "index ≈ 26 ms · sort + unique ≈ 46 ms",
+    "steps": [
+     {"op": "Index Only Scan", "obj": "transactions_from_idx · h1", "detail": "transfers out of the hub", "rows": 20497, "ms": 3.2},
+     {"op": "Unique", "obj": "h1", "detail": "distinct receivers", "rows": 1776},
+     {"op": "Nested Loop", "obj": "h1 × transactions_from_idx", "detail": "1,776 index searches", "rows": 30366, "ms": 25.6, "ms_note": "cumulative"},
+     {"op": "Sort", "obj": "quicksort, 1.9 MB, en_US.utf8", "detail": "order hop-2 accounts", "rows": 30366, "ms": 35, "hot": true},
+     {"op": "Unique", "obj": "h2", "detail": "", "rows": 3610, "ms": 8, "hot": true},
+     {"op": "Merge Append → Unique", "obj": "h1 ∪ h2", "detail": "", "rows": 3855, "ms": 3}
+    ]
+   },
+   "neo4j": {
+    "title": "Neo4j · Q2 PROFILE",
+    "total": "34 ms PROFILE total",
+    "work": "80,609 db hits, about 1.58 per transfer read",
+    "steps": [
+     {"op": "NodeUniqueIndexSeek", "obj": "account_key_unique", "detail": "find the hub", "rows": 1},
+     {"op": "VarLengthExpand(Pruning,BFS)", "obj": "*..2", "detail": "each reachable account emitted once", "rows": 3855, "dbhits": 80609},
+     {"op": "Filter → EagerAggregation", "obj": "b <> a, count(b)", "detail": "no DISTINCT needed: rows are already distinct", "rows": 1}
+    ]
+   },
+   "callouts": [
+    {"value": "−56% / −58%", "label": "With only enable_sort = off, Postgres de-duplicates by hashing: Q2 70.2 → 30.9 ms, Q3 191.7 → 80.4 ms."},
+    {"value": "1.8×", "label": "Q3 only: the SQL re-expands every hop-2 account (3,610 accounts, 57,732 transfers); breadth-first search needs 2,079 accounts, 31,978 transfers."},
+    {"value": "36.9 → 24.0 ms", "label": "Sorting the same 30,366 rows with COLLATE \"C\" instead of en_US.utf8."}
+   ]
+  },
+  {
+   "id": "q5",
+   "label": "Q5 · top fan-out",
+   "query": "q5_top_fan_out",
+   "source": "results/query_plan_analysis/reports/q5.md",
+   "hub": "whole graph",
+   "headline": "Counting distinct, not reading the graph",
+   "finding": "Postgres reads all 5.08M transfers faster than Neo4j (1.2 s against 2.1 s). It loses on count(DISTINCT (to_bank, to_account)), which re-sorts every sender's rows although the index is already in that order.",
+   "postgres": {
+    "title": "PostgreSQL · single process",
+    "total": "5,578 ms execution",
+    "work": "1,086,950 buffer hits, 0 heap fetches",
+    "steps": [
+     {"op": "Index Only Scan", "obj": "transactions_from_idx (whole index)", "detail": "591,212 self-transfers filtered out", "rows": 4487133, "ms": 1177},
+     {"op": "Incremental Sort", "obj": "ROW(to_bank, to_account) per sender", "detail": "hub groups spill to disk (13 MB)", "rows": 4487133, "ms": 2760, "hot": true},
+     {"op": "GroupAggregate", "obj": "count(DISTINCT ROW(...))", "detail": "305,756 sender groups", "rows": 305756, "ms": 1580, "hot": true},
+     {"op": "Sort (top-N) → Limit", "obj": "heapsort, 27 kB", "detail": "", "rows": 10, "ms": 58}
+    ]
+   },
+   "neo4j": {
+    "title": "Neo4j · PROFILE",
+    "total": "2,913 ms PROFILE total",
+    "work": "9.6M db hits, 8.8M of them in the expand",
+    "steps": [
+     {"op": "NodeByLabelScan", "obj": "a:Account", "detail": "", "rows": 515088, "dbhits": 515089},
+     {"op": "Expand(All)", "obj": "(a)-[:TRANSFER]->(b)", "detail": "every relationship", "rows": 5078345, "dbhits": 8804644, "hot": true},
+     {"op": "Filter", "obj": "NOT a = b", "detail": "drops the same 591,212 self-transfers", "rows": 4487133},
+     {"op": "OrderedAggregation", "obj": "count(DISTINCT b)", "detail": "streams per node, 492 kB, no sort", "rows": 305756},
+     {"op": "Projection → Top", "obj": "a.account_key, top 10", "detail": "", "rows": 10, "dbhits": 305756}
+    ]
+   },
+   "callouts": [
+    {"value": "1.5–1.8 s", "label": "A diagnostic SQL variant that removes duplicates in index order (no sort) returns the identical top 10, faster than Neo4j. The benchmark query was not changed."},
+    {"value": "0.5 s", "label": "Reading and filtering all transfers alone: Postgres with parallel workers, against 2.2 s for Neo4j."},
+    {"value": "≈ 10%", "label": "Collation is not the main cost: COLLATE \"C\" saves only about a tenth."}
+   ]
+  }
+ ],
+ "q1": {
+  "source": "results/query_plan_analysis/README.md",
+  "text": "Q1 was benchmarked but not plan-analysed: no Q1 plans were captured. On random accounts Neo4j's gap matches its fixed driver overhead of about 3 ms. On hubs, Postgres is 2.5–2.8× faster; why is a hypothesis until both plans are captured."
+ }
+}

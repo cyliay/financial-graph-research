@@ -1,0 +1,1040 @@
+{
+ "generated_by": "docs/tools/export_site_data.py",
+ "dataset": {
+  "full": {
+   "transactions": 5078345,
+   "accounts": 515088,
+   "self_transfers": 591212,
+   "laundering": 5177,
+   "validation_passed": true,
+   "cross_engine_sample": 1000,
+   "cross_engine_mismatches": 0
+  },
+  "topology": [
+   {
+    "label": "first_100k",
+    "rows": 100000,
+    "accounts": 81352,
+    "self_transfer_ratio": 0.736,
+    "largest_wcc_share": 0.0139,
+    "directed_pairs": 16136,
+    "max_out_degree": 886
+   },
+   {
+    "label": "first_500k",
+    "rows": 500000,
+    "accounts": 326815,
+    "self_transfer_ratio": 0.5951,
+    "largest_wcc_share": 0.061,
+    "directed_pairs": 111763,
+    "max_out_degree": 3421
+   },
+   {
+    "label": "first_1000k",
+    "rows": 1000000,
+    "accounts": 423684,
+    "self_transfer_ratio": 0.4681,
+    "largest_wcc_share": 0.492,
+    "directed_pairs": 274100,
+    "max_out_degree": 9591
+   },
+   {
+    "label": "full",
+    "rows": 5078345,
+    "accounts": 515088,
+    "self_transfer_ratio": 0.1164,
+    "largest_wcc_share": 0.7224,
+    "directed_pairs": 647939,
+    "max_out_degree": 14230
+   }
+  ]
+ },
+ "runs": {
+  "100k": {
+   "label": "100k sample",
+   "path": "results/baseline_100k",
+   "plan_mode": "default",
+   "note": "First 100,000 rows. One run with default settings.",
+   "run_at": "2026-11-02T10:01:05",
+   "duration": null,
+   "start_accounts": {
+    "random": 20,
+    "hub": 5
+   },
+   "hub_accounts": [
+    "070:100428660",
+    "001:8001409E0",
+    "014077:8028F5F60",
+    "001:8012275D0",
+    "001:800537DE0"
+   ],
+   "rows": [
+    {
+     "query": "q1_account_summary",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 0.816,
+     "p95_ms": 1.676,
+     "mean_ms": 0.946,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.304,
+     "p95_ms": 5.293,
+     "mean_ms": 3.541,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 0.712,
+     "p95_ms": 1.746,
+     "mean_ms": 0.937,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 2.968,
+     "p95_ms": 4.726,
+     "mean_ms": 3.296,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 0.677,
+     "p95_ms": 1.573,
+     "mean_ms": 0.883,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.248,
+     "p95_ms": 4.799,
+     "mean_ms": 3.439,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 1.21,
+     "p95_ms": 8.636,
+     "mean_ms": 2.663,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 3.677,
+     "p95_ms": 5.676,
+     "mean_ms": 3.968,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 1.031,
+     "p95_ms": 1.95,
+     "mean_ms": 1.165,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 4.474,
+     "p95_ms": 6.414,
+     "mean_ms": 4.6,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 1.833,
+     "p95_ms": 22.622,
+     "mean_ms": 5.676,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 5.47,
+     "p95_ms": 9.845,
+     "mean_ms": 6.78,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 1.383,
+     "p95_ms": 2.083,
+     "mean_ms": 1.508,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 4.587,
+     "p95_ms": 7.06,
+     "mean_ms": 4.815,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 0.959,
+     "p95_ms": 11.49,
+     "mean_ms": 3.068,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 3.046,
+     "p95_ms": 4.291,
+     "mean_ms": 3.225,
+     "mismatches": 0
+    },
+    {
+     "query": "q5_top_fan_out",
+     "group": "whole graph",
+     "engine": "postgres",
+     "runs": 20,
+     "median_ms": 40.729,
+     "p95_ms": 44.489,
+     "mean_ms": 41.576,
+     "mismatches": 0
+    },
+    {
+     "query": "q5_top_fan_out",
+     "group": "whole graph",
+     "engine": "neo4j",
+     "runs": 20,
+     "median_ms": 59.598,
+     "p95_ms": 113.994,
+     "mean_ms": 69.155,
+     "mismatches": 0
+    }
+   ]
+  },
+  "5m_default": {
+   "label": "Full 5M, default plans",
+   "path": "results/full_5m/default_plan",
+   "plan_mode": "default",
+   "note": "plan_cache_mode = auto: after 5 runs Postgres may reuse one generic plan.",
+   "run_at": "2026-11-02T12:09:27",
+   "duration": "10 min 55 s",
+   "start_accounts": {
+    "random": 20,
+    "hub": 5
+   },
+   "hub_accounts": [
+    "070:100428660",
+    "070:1004286A8",
+    "070:100428978",
+    "070:1004286F0",
+    "070:1004289C0"
+   ],
+   "rows": [
+    {
+     "query": "q1_account_summary",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 0.585,
+     "p95_ms": 0.726,
+     "mean_ms": 0.604,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.787,
+     "p95_ms": 4.917,
+     "mean_ms": 3.942,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 9.955,
+     "p95_ms": 244.624,
+     "mean_ms": 64.992,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 24.71,
+     "p95_ms": 147.763,
+     "mean_ms": 60.159,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 0.627,
+     "p95_ms": 0.807,
+     "mean_ms": 0.644,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.388,
+     "p95_ms": 4.18,
+     "mean_ms": 3.5,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 84.803,
+     "p95_ms": 545.741,
+     "mean_ms": 219.969,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 15.172,
+     "p95_ms": 127.001,
+     "mean_ms": 47.68,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 0.691,
+     "p95_ms": 1.017,
+     "mean_ms": 0.738,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.241,
+     "p95_ms": 4.002,
+     "mean_ms": 3.317,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 148.82,
+     "p95_ms": 1596.31,
+     "mean_ms": 611.123,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 25.55,
+     "p95_ms": 321.601,
+     "mean_ms": 100.621,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 0.83,
+     "p95_ms": 4.694,
+     "mean_ms": 1.317,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.033,
+     "p95_ms": 3.77,
+     "mean_ms": 3.107,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 1517.106,
+     "p95_ms": 12685.712,
+     "mean_ms": 4908.767,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 225.022,
+     "p95_ms": 1452.366,
+     "mean_ms": 566.837,
+     "mismatches": 0
+    },
+    {
+     "query": "q5_top_fan_out",
+     "group": "whole graph",
+     "engine": "postgres",
+     "runs": 20,
+     "median_ms": 4864.968,
+     "p95_ms": 5757.323,
+     "mean_ms": 5115.727,
+     "mismatches": 0
+    },
+    {
+     "query": "q5_top_fan_out",
+     "group": "whole graph",
+     "engine": "neo4j",
+     "runs": 20,
+     "median_ms": 2205.386,
+     "p95_ms": 3202.211,
+     "mean_ms": 2385.495,
+     "mismatches": 0
+    }
+   ]
+  },
+  "5m_custom": {
+   "label": "Full 5M, account-specific plans",
+   "path": "results/full_5m/custom_plan",
+   "plan_mode": "custom",
+   "note": "plan_cache_mode = force_custom_plan: Postgres plans every call for its start account.",
+   "run_at": "2026-11-02T12:28:00",
+   "duration": "5 min 10 s",
+   "start_accounts": {
+    "random": 20,
+    "hub": 5
+   },
+   "hub_accounts": [
+    "070:100428660",
+    "070:1004286A8",
+    "070:100428978",
+    "070:1004286F0",
+    "070:1004289C0"
+   ],
+   "rows": [
+    {
+     "query": "q1_account_summary",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 1.099,
+     "p95_ms": 1.729,
+     "mean_ms": 1.176,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 4.093,
+     "p95_ms": 5.63,
+     "mean_ms": 4.167,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 9.364,
+     "p95_ms": 146.955,
+     "mean_ms": 41.89,
+     "mismatches": 0
+    },
+    {
+     "query": "q1_account_summary",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 26.123,
+     "p95_ms": 195.962,
+     "mean_ms": 74.107,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 1.05,
+     "p95_ms": 1.316,
+     "mean_ms": 1.089,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.821,
+     "p95_ms": 5.674,
+     "mean_ms": 4.076,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 88.498,
+     "p95_ms": 485.391,
+     "mean_ms": 199.17,
+     "mismatches": 0
+    },
+    {
+     "query": "q2_reach_2_hops",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 15.082,
+     "p95_ms": 138.416,
+     "mean_ms": 50.694,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 1.198,
+     "p95_ms": 1.579,
+     "mean_ms": 1.239,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 3.055,
+     "p95_ms": 4.78,
+     "mean_ms": 3.205,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 138.439,
+     "p95_ms": 1522.264,
+     "mean_ms": 559.186,
+     "mismatches": 0
+    },
+    {
+     "query": "q3_reach_3_hops",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 24.668,
+     "p95_ms": 259.184,
+     "mean_ms": 97.023,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "random",
+     "engine": "postgres",
+     "runs": 200,
+     "median_ms": 1.728,
+     "p95_ms": 5.135,
+     "mean_ms": 2.197,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "random",
+     "engine": "neo4j",
+     "runs": 200,
+     "median_ms": 2.871,
+     "p95_ms": 3.72,
+     "mean_ms": 2.957,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "hub",
+     "engine": "postgres",
+     "runs": 50,
+     "median_ms": 2.429,
+     "p95_ms": 5.921,
+     "mean_ms": 3.398,
+     "mismatches": 0
+    },
+    {
+     "query": "q4_cycles_3",
+     "group": "hub",
+     "engine": "neo4j",
+     "runs": 50,
+     "median_ms": 144.332,
+     "p95_ms": 1477.499,
+     "mean_ms": 591.316,
+     "mismatches": 0
+    },
+    {
+     "query": "q5_top_fan_out",
+     "group": "whole graph",
+     "engine": "postgres",
+     "runs": 20,
+     "median_ms": 5171.757,
+     "p95_ms": 6161.758,
+     "mean_ms": 5316.162,
+     "mismatches": 0
+    },
+    {
+     "query": "q5_top_fan_out",
+     "group": "whole graph",
+     "engine": "neo4j",
+     "runs": 20,
+     "median_ms": 2179.109,
+     "p95_ms": 2994.387,
+     "mean_ms": 2334.467,
+     "mismatches": 0
+    }
+   ]
+  }
+ },
+ "queries": [
+  {
+   "id": "q1_account_summary",
+   "code": "Q1",
+   "title": "Outgoing transfers",
+   "summary": "Count and sum one account's outgoing transfers.",
+   "per_account": true,
+   "sql": "SELECT count(*), coalesce(sum(amount_paid), 0)\nFROM transactions\nWHERE from_bank = %(bank)s AND from_account = %(acct)s\n",
+   "cypher": "MATCH (a:Account {account_key: $key})-[t:TRANSFER]->()\nRETURN count(t), coalesce(sum(t.amount_paid), 0)\n"
+  },
+  {
+   "id": "q2_reach_2_hops",
+   "code": "Q2",
+   "title": "Reach within 2 hops",
+   "summary": "Distinct accounts reachable in up to 2 transfers.",
+   "per_account": true,
+   "sql": "WITH h1 AS (\n    SELECT DISTINCT to_bank AS b, to_account AS a FROM transactions\n    WHERE from_bank = %(bank)s AND from_account = %(acct)s\n), h2 AS (\n    SELECT DISTINCT t.to_bank, t.to_account FROM transactions t\n    JOIN h1 ON t.from_bank = h1.b AND t.from_account = h1.a\n)\nSELECT count(*) FROM (SELECT * FROM h1 UNION SELECT * FROM h2) r(b, a)\nWHERE (r.b, r.a) <> (%(bank)s, %(acct)s)\n",
+   "cypher": "MATCH (a:Account {account_key: $key})-[:TRANSFER*1..2]->(b)\nWHERE b <> a\nRETURN count(DISTINCT b)\n"
+  },
+  {
+   "id": "q3_reach_3_hops",
+   "code": "Q3",
+   "title": "Reach within 3 hops",
+   "summary": "Distinct accounts reachable in up to 3 transfers.",
+   "per_account": true,
+   "sql": "WITH h1 AS (\n    SELECT DISTINCT to_bank AS b, to_account AS a FROM transactions\n    WHERE from_bank = %(bank)s AND from_account = %(acct)s\n), h2 AS (\n    SELECT DISTINCT t.to_bank AS b, t.to_account AS a FROM transactions t\n    JOIN h1 ON t.from_bank = h1.b AND t.from_account = h1.a\n), h3 AS (\n    SELECT DISTINCT t.to_bank, t.to_account FROM transactions t\n    JOIN h2 ON t.from_bank = h2.b AND t.from_account = h2.a\n)\nSELECT count(*) FROM (\n    SELECT * FROM h1 UNION SELECT * FROM h2 UNION SELECT * FROM h3\n) r(b, a)\nWHERE (r.b, r.a) <> (%(bank)s, %(acct)s)\n",
+   "cypher": "MATCH (a:Account {account_key: $key})-[:TRANSFER*1..3]->(b)\nWHERE b <> a\nRETURN count(DISTINCT b)\n"
+  },
+  {
+   "id": "q4_cycles_3",
+   "code": "Q4",
+   "title": "3-account cycles",
+   "summary": "Money that leaves an account and returns through exactly two others.",
+   "per_account": true,
+   "sql": "SELECT count(*) FROM (\n    SELECT DISTINCT t1.to_bank, t1.to_account, t2.to_bank, t2.to_account\n    FROM transactions t1\n    JOIN transactions t2\n      ON t2.from_bank = t1.to_bank AND t2.from_account = t1.to_account\n    JOIN transactions t3\n      ON t3.from_bank = t2.to_bank AND t3.from_account = t2.to_account\n    WHERE t1.from_bank = %(bank)s AND t1.from_account = %(acct)s\n      AND t3.to_bank = %(bank)s AND t3.to_account = %(acct)s\n      AND (t1.to_bank, t1.to_account) <> (%(bank)s, %(acct)s)\n      AND (t2.to_bank, t2.to_account) <> (%(bank)s, %(acct)s)\n      AND (t1.to_bank, t1.to_account) <> (t2.to_bank, t2.to_account)\n) cycles\n",
+   "cypher": "MATCH (a:Account {account_key: $key})-[:TRANSFER]->(b)-[:TRANSFER]->(c)-[:TRANSFER]->(a)\nWHERE a <> b AND b <> c AND a <> c\nRETURN count(DISTINCT b.account_key + '|' + c.account_key)\n"
+  },
+  {
+   "id": "q5_top_fan_out",
+   "code": "Q5",
+   "title": "Top 10 by distinct receivers",
+   "summary": "Whole-graph scan: the 10 senders with the most distinct receivers.",
+   "per_account": false,
+   "sql": "SELECT from_bank || ':' || from_account AS k,\n       count(DISTINCT (to_bank, to_account)) AS n\nFROM transactions\nWHERE (from_bank, from_account) <> (to_bank, to_account)\nGROUP BY from_bank, from_account\nORDER BY n DESC, (from_bank || ':' || from_account) COLLATE \"C\"\nLIMIT 10\n",
+   "cypher": "MATCH (a:Account)-[:TRANSFER]->(b)\nWHERE a <> b\nWITH a, count(DISTINCT b) AS n\nORDER BY n DESC, a.account_key\nLIMIT 10\nRETURN a.account_key, n\n"
+  }
+ ],
+ "method": {
+  "random_accounts": 20,
+  "hub_accounts": 5,
+  "warmup_runs": 3,
+  "timed_runs_per_account": 10,
+  "timed_runs_whole_graph_query": 20,
+  "timing": "client-side wall clock per query incl. fetching all rows, one connection per engine, localhost",
+  "postgres": {
+   "version": "PostgreSQL 18.6 (image postgres:18), same container as the baseline",
+   "shared_buffers": "128MB",
+   "mem_limit": "2g"
+  },
+  "neo4j": {
+   "version": "Neo4j 5.26.32 community (image neo4j:5.26-community)",
+   "heap": "512m initial / 2G max",
+   "pagecache": "1G (store is 1.3 GB)",
+   "mem_limit": "4g"
+  },
+  "client": {
+   "python": "3.14.7",
+   "psycopg": "3.3.6",
+   "neo4j_driver": "6.4.1",
+   "os": "Windows 11 Pro, Docker Desktop (8 GB)"
+  }
+ },
+ "plans": {
+  "_note": "Execution-plan figures transcribed from results/query_plan_analysis/reports/. Each tab names its source. Rows and db hits are from EXPLAIN (ANALYZE) and PROFILE on the full 5M dataset; ms are per-operator times where the engine reports them (Neo4j Community does not).",
+  "tabs": [
+   {
+    "id": "q4",
+    "label": "Q4 · cycles",
+    "query": "q4_cycles_3",
+    "source": "results/query_plan_analysis/reports/q4.md",
+    "hub": "070:100428978",
+    "headline": "Direction, not engine speed",
+    "finding": "Postgres's custom plan starts from the 150 transfers into the hub and finds that no cycle can close, so the third leg never runs. Neo4j starts from the 20,497 transfers out of the hub and builds 349,304 two-hop rows before joining them to nothing.",
+    "postgres": {
+     "title": "PostgreSQL · custom plan",
+     "total": "0.78 ms execution + 1.09 ms planning",
+     "work": "604 buffer hits, all index-only",
+     "steps": [
+      {
+       "op": "Index Only Scan",
+       "obj": "transactions_to_idx · t3",
+       "detail": "transfers into the hub",
+       "rows": 150
+      },
+      {
+       "op": "Index Only Scan",
+       "obj": "transactions_to_idx · t2",
+       "detail": "150 searches: who pays the hub's senders?",
+       "rows": 0
+      },
+      {
+       "op": "Index Only Scan",
+       "obj": "transactions_from_idx · t1",
+       "detail": "the hub's 20,497 outgoing transfers",
+       "rows": null,
+       "never": true
+      },
+      {
+       "op": "Sort → Unique → Aggregate",
+       "obj": "",
+       "detail": "count of distinct cycles",
+       "rows": 0
+      }
+     ]
+    },
+    "neo4j": {
+     "title": "Neo4j · PROFILE",
+     "total": "157 ms unprofiled median (315 ms under PROFILE)",
+     "work": "745,767 db hits, 97% in the second-hop expand",
+     "steps": [
+      {
+       "op": "NodeUniqueIndexSeek",
+       "obj": "account_key_unique",
+       "detail": "find the hub (once per branch)",
+       "rows": 1
+      },
+      {
+       "op": "Expand",
+       "obj": "(a)<-[:TRANSFER]-(c)",
+       "detail": "build side: transfers into the hub",
+       "rows": 150,
+       "dbhits": 154
+      },
+      {
+       "op": "Expand",
+       "obj": "(a)-[:TRANSFER]->(b)",
+       "detail": "probe side: transfers out of the hub",
+       "rows": 20497,
+       "dbhits": 20501
+      },
+      {
+       "op": "Expand",
+       "obj": "(b)-[:TRANSFER]->(c)",
+       "detail": "second hop",
+       "rows": 349304,
+       "dbhits": 725112
+      },
+      {
+       "op": "Filter",
+       "obj": "b <> c, distinct relationships",
+       "detail": "",
+       "rows": 322984
+      },
+      {
+       "op": "NodeHashJoin",
+       "obj": "on (a, c)",
+       "detail": "no forward path meets an incoming one",
+       "rows": 0
+      }
+     ]
+    },
+    "callouts": [
+     {
+      "value": "1,427 ms",
+      "label": "Postgres under its generic plan walks forward like Neo4j: the same 322,984 two-hop rows, 1,089,088 buffer hits."
+     },
+     {
+      "value": "11.5×",
+      "label": "Parallel transfers: the 20,497 first-hop transfers go to only 1,776 distinct accounts, and Neo4j expands each one per transfer."
+     },
+     {
+      "value": "In vs out",
+      "label": "Postgres's cost follows the hub's in-degree; Neo4j's follows its two-hop out-reach. Neither planner knew it was looking at a hub."
+     }
+    ]
+   },
+   {
+    "id": "q2",
+    "label": "Q2/Q3 · reach",
+    "query": "q2_reach_2_hops",
+    "source": "results/query_plan_analysis/reports/q2_q3.md",
+    "hub": "070:100428978",
+    "headline": "De-duplication, not traversal",
+    "finding": "Both engines read the same 50,863 transfers. Postgres then removes duplicate accounts by sorting text keys, which takes more than half its time. Neo4j's breadth-first expand removes duplicates while it walks.",
+    "postgres": {
+     "title": "PostgreSQL · Q2 custom plan",
+     "total": "72.7 ms execution",
+     "work": "index ≈ 26 ms · sort + unique ≈ 46 ms",
+     "steps": [
+      {
+       "op": "Index Only Scan",
+       "obj": "transactions_from_idx · h1",
+       "detail": "transfers out of the hub",
+       "rows": 20497,
+       "ms": 3.2
+      },
+      {
+       "op": "Unique",
+       "obj": "h1",
+       "detail": "distinct receivers",
+       "rows": 1776
+      },
+      {
+       "op": "Nested Loop",
+       "obj": "h1 × transactions_from_idx",
+       "detail": "1,776 index searches",
+       "rows": 30366,
+       "ms": 25.6,
+       "ms_note": "cumulative"
+      },
+      {
+       "op": "Sort",
+       "obj": "quicksort, 1.9 MB, en_US.utf8",
+       "detail": "order hop-2 accounts",
+       "rows": 30366,
+       "ms": 35,
+       "hot": true
+      },
+      {
+       "op": "Unique",
+       "obj": "h2",
+       "detail": "",
+       "rows": 3610,
+       "ms": 8,
+       "hot": true
+      },
+      {
+       "op": "Merge Append → Unique",
+       "obj": "h1 ∪ h2",
+       "detail": "",
+       "rows": 3855,
+       "ms": 3
+      }
+     ]
+    },
+    "neo4j": {
+     "title": "Neo4j · Q2 PROFILE",
+     "total": "34 ms PROFILE total",
+     "work": "80,609 db hits, about 1.58 per transfer read",
+     "steps": [
+      {
+       "op": "NodeUniqueIndexSeek",
+       "obj": "account_key_unique",
+       "detail": "find the hub",
+       "rows": 1
+      },
+      {
+       "op": "VarLengthExpand(Pruning,BFS)",
+       "obj": "*..2",
+       "detail": "each reachable account emitted once",
+       "rows": 3855,
+       "dbhits": 80609
+      },
+      {
+       "op": "Filter → EagerAggregation",
+       "obj": "b <> a, count(b)",
+       "detail": "no DISTINCT needed: rows are already distinct",
+       "rows": 1
+      }
+     ]
+    },
+    "callouts": [
+     {
+      "value": "−56% / −58%",
+      "label": "With only enable_sort = off, Postgres de-duplicates by hashing: Q2 70.2 → 30.9 ms, Q3 191.7 → 80.4 ms."
+     },
+     {
+      "value": "1.8×",
+      "label": "Q3 only: the SQL re-expands every hop-2 account (3,610 accounts, 57,732 transfers); breadth-first search needs 2,079 accounts, 31,978 transfers."
+     },
+     {
+      "value": "36.9 → 24.0 ms",
+      "label": "Sorting the same 30,366 rows with COLLATE \"C\" instead of en_US.utf8."
+     }
+    ]
+   },
+   {
+    "id": "q5",
+    "label": "Q5 · top fan-out",
+    "query": "q5_top_fan_out",
+    "source": "results/query_plan_analysis/reports/q5.md",
+    "hub": "whole graph",
+    "headline": "Counting distinct, not reading the graph",
+    "finding": "Postgres reads all 5.08M transfers faster than Neo4j (1.2 s against 2.1 s). It loses on count(DISTINCT (to_bank, to_account)), which re-sorts every sender's rows although the index is already in that order.",
+    "postgres": {
+     "title": "PostgreSQL · single process",
+     "total": "5,578 ms execution",
+     "work": "1,086,950 buffer hits, 0 heap fetches",
+     "steps": [
+      {
+       "op": "Index Only Scan",
+       "obj": "transactions_from_idx (whole index)",
+       "detail": "591,212 self-transfers filtered out",
+       "rows": 4487133,
+       "ms": 1177
+      },
+      {
+       "op": "Incremental Sort",
+       "obj": "ROW(to_bank, to_account) per sender",
+       "detail": "hub groups spill to disk (13 MB)",
+       "rows": 4487133,
+       "ms": 2760,
+       "hot": true
+      },
+      {
+       "op": "GroupAggregate",
+       "obj": "count(DISTINCT ROW(...))",
+       "detail": "305,756 sender groups",
+       "rows": 305756,
+       "ms": 1580,
+       "hot": true
+      },
+      {
+       "op": "Sort (top-N) → Limit",
+       "obj": "heapsort, 27 kB",
+       "detail": "",
+       "rows": 10,
+       "ms": 58
+      }
+     ]
+    },
+    "neo4j": {
+     "title": "Neo4j · PROFILE",
+     "total": "2,913 ms PROFILE total",
+     "work": "9.6M db hits, 8.8M of them in the expand",
+     "steps": [
+      {
+       "op": "NodeByLabelScan",
+       "obj": "a:Account",
+       "detail": "",
+       "rows": 515088,
+       "dbhits": 515089
+      },
+      {
+       "op": "Expand(All)",
+       "obj": "(a)-[:TRANSFER]->(b)",
+       "detail": "every relationship",
+       "rows": 5078345,
+       "dbhits": 8804644,
+       "hot": true
+      },
+      {
+       "op": "Filter",
+       "obj": "NOT a = b",
+       "detail": "drops the same 591,212 self-transfers",
+       "rows": 4487133
+      },
+      {
+       "op": "OrderedAggregation",
+       "obj": "count(DISTINCT b)",
+       "detail": "streams per node, 492 kB, no sort",
+       "rows": 305756
+      },
+      {
+       "op": "Projection → Top",
+       "obj": "a.account_key, top 10",
+       "detail": "",
+       "rows": 10,
+       "dbhits": 305756
+      }
+     ]
+    },
+    "callouts": [
+     {
+      "value": "1.5–1.8 s",
+      "label": "A diagnostic SQL variant that removes duplicates in index order (no sort) returns the identical top 10, faster than Neo4j. The benchmark query was not changed."
+     },
+     {
+      "value": "0.5 s",
+      "label": "Reading and filtering all transfers alone: Postgres with parallel workers, against 2.2 s for Neo4j."
+     },
+     {
+      "value": "≈ 10%",
+      "label": "Collation is not the main cost: COLLATE \"C\" saves only about a tenth."
+     }
+    ]
+   }
+  ],
+  "q1": {
+   "source": "results/query_plan_analysis/README.md",
+   "text": "Q1 was benchmarked but not plan-analysed: no Q1 plans were captured. On random accounts Neo4j's gap matches its fixed driver overhead of about 3 ms. On hubs, Postgres is 2.5–2.8× faster; why is a hypothesis until both plans are captured."
+  }
+ }
+}

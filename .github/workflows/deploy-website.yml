@@ -1,0 +1,71 @@
+# Publishes the Financial Graph Lab website (docs/) to GitHub Pages.
+# The site is static HTML/CSS/JS with relative paths, so it works under
+# https://<user>.github.io/financial-graph-research/ without a build step.
+# One-time setup: repository Settings → Pages → Source: GitHub Actions.
+name: Deploy website
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "docs/**"
+      - "results/**"
+      - "benchmarks/run_benchmark.py"
+      - ".github/workflows/deploy-website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # The exporter uses only the standard library and reads committed files
+      # (results/, benchmarks/run_benchmark.py, docs/data/plan-facts.json).
+      # No database, .env or pip install is needed.
+      - name: Export benchmark data to JSON
+        run: python docs/tools/export_site_data.py
+
+      - name: Report data that differs from the committed copy
+        run: |
+          if git diff --quiet --ignore-cr-at-eol -- docs/data; then
+            echo "docs/data matches the committed export."
+          else
+            echo "::warning::docs/data was regenerated and differs from the committed copy. Deploying the fresh export; re-run docs/tools/export_site_data.py locally and commit it."
+            git diff --stat --ignore-cr-at-eol -- docs/data
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

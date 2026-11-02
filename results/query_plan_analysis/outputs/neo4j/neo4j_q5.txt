@@ -1,0 +1,19 @@
+// q5_top_fan_out (whole graph)
+PROFILE 
+            MATCH (a:Account)-[:TRANSFER]->(b)
+            WHERE a <> b
+            WITH a, count(DISTINCT b) AS n
+            ORDER BY n DESC, a.account_key
+            LIMIT 10
+            RETURN a.account_key, n
+        
+
+runtime=SLOTTED total_dbHits=9625489 profiled_consumed_after_ms=2913 global_memory_bytes=495032
+ProduceResults@neo4j               est=        10.0 rows=       10 dbHits=        0 mem=         0  `a.account_key`, n
+  Projection@neo4j                   est=        10.0 rows=       10 dbHits=        0 mem=            cache[a.account_key] AS `a.account_key`
+    Top@neo4j                          est=        10.0 rows=       10 dbHits=        0 mem=      3544  n DESC, `a.account_key` ASC LIMIT 10
+      Projection@neo4j                   est=      2137.9 rows=   305756 dbHits=   305756 mem=            cache[a.account_key] AS `a.account_key`
+        OrderedAggregation@neo4j           est=      2137.9 rows=   305756 dbHits=        0 mem=    491720  a, count(DISTINCT b) AS n
+          Filter@neo4j                       est=   4570510.5 rows=  4487133 dbHits=        0 mem=            NOT a = b
+            Expand(All)@neo4j                  est=   5078345.0 rows=  5078345 dbHits=  8804644 mem=            (a)-[anon_0:TRANSFER]->(b)
+              NodeByLabelScan@neo4j              est=    515088.0 rows=   515088 dbHits=   515089 mem=            a:Account

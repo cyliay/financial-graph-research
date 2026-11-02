@@ -1,0 +1,10 @@
+Postgres
+  A. benchmark Q5 (unchanged)                          5767 ms   ['GroupAggregate', 'Incremental Sort', 'Index Only Scan', 'Sort']
+  B. scan + filter only: count(*)                       509 ms   ['Gather', 'Index Only Scan']
+  C. group by sender, count(*) (no DISTINCT)           1260 ms   ['GroupAggregate', 'Index Only Scan', 'Sort']
+  D. Q5 with count(DISTINCT) keys in COLLATE "C"       5186 ms   ['GroupAggregate', 'Incremental Sort', 'Index Only Scan', 'Sort']
+  E. distinct pairs (Unique on index order), then group     1846 ms   ['GroupAggregate', 'Index Only Scan', 'Sort', 'Unique']
+Neo4j
+  A. benchmark Q5 (unchanged)                          2557 ms
+  B. expand + filter only: count(*)                    2212 ms
+  C. group by sender, count(*) (no DISTINCT)           2500 ms

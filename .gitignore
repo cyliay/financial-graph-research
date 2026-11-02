@@ -1,0 +1,25 @@
+# Datasets: large and re-downloadable or regenerable (checksums are in results/*/config.json)
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+.venv/
+
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+
+# Benchmark output written before it is filed into a results/<run>/ folder
+results/raw/
+results/summary_*.csv
+
+# Logs
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,12 @@
+{
+  "accounts_checked": 775,
+  "accounts_with_nonzero_cycles": 748,
+  "variants": [
+    "original",
+    "hint_join_on_b",
+    "reversed_pattern",
+    "staged_backward",
+    "staged_backward_distinct"
+  ],
+  "mismatches": []
+}

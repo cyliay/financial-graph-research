@@ -1,0 +1,93 @@
+-- q3_reach_3_hops, start account 070:100428978
+
+            WITH h1 AS (
+                SELECT DISTINCT to_bank AS b, to_account AS a FROM transactions
+                WHERE from_bank = $1 AND from_account = $2
+            ), h2 AS (
+                SELECT DISTINCT t.to_bank AS b, t.to_account AS a FROM transactions t
+                JOIN h1 ON t.from_bank = h1.b AND t.from_account = h1.a
+            ), h3 AS (
+                SELECT DISTINCT t.to_bank, t.to_account FROM transactions t
+                JOIN h2 ON t.from_bank = h2.b AND t.from_account = h2.a
+            )
+            SELECT count(*) FROM (
+                SELECT * FROM h1 UNION SELECT * FROM h2 UNION SELECT * FROM h3
+            ) r(b, a)
+            WHERE (r.b, r.a) <> ($1, $2)
+        
+
+Aggregate  (cost=8251.68..8251.69 rows=1 width=8) (actual time=164.451..164.457 rows=1.00 loops=1)
+  Output: count(*)
+  Buffers: shared hit=34121
+  CTE h1
+    ->  Unique  (cost=0.43..71.66 rows=1886 width=17) (actual time=0.023..5.166 rows=1776.00 loops=1)
+          Output: transactions.to_bank, transactions.to_account
+          Buffers: shared hit=3772
+          ->  Index Only Scan using transactions_from_idx on public.transactions  (cost=0.43..62.21 rows=1889 width=17) (actual time=0.022..2.870 rows=20497.00 loops=1)
+                Output: transactions.to_bank, transactions.to_account
+                Index Cond: ((transactions.from_bank = '070'::text) AND (transactions.from_account = '100428978'::text))
+                Heap Fetches: 0
+                Index Searches: 1
+                Buffers: shared hit=3772
+  CTE h2
+    ->  Unique  (cost=7871.20..7871.53 rows=44 width=17) (actual time=54.310..59.618 rows=3610.00 loops=1)
+          Output: t_1.to_bank, t_1.to_account
+          Buffers: shared hit=13884
+          ->  Sort  (cost=7871.20..7871.31 rows=44 width=17) (actual time=54.308..56.255 rows=30366.00 loops=1)
+                Output: t_1.to_bank, t_1.to_account
+                Sort Key: t_1.to_bank, t_1.to_account
+                Sort Method: quicksort  Memory: 1906kB
+                Buffers: shared hit=13884
+                ->  Nested Loop  (cost=0.43..7869.99 rows=44 width=17) (actual time=0.012..21.604 rows=30366.00 loops=1)
+                      Output: t_1.to_bank, t_1.to_account
+                      Buffers: shared hit=13884
+                      ->  CTE Scan on h1 h1_1  (cost=0.00..37.72 rows=1886 width=64) (actual time=0.000..5.459 rows=1776.00 loops=1)
+                            Output: h1_1.b, h1_1.a
+                            Storage: Memory  Maximum Storage: 97kB
+                            Buffers: shared hit=3768
+                      ->  Index Only Scan using transactions_from_idx on public.transactions t_1  (cost=0.43..4.14 rows=1 width=33) (actual time=0.005..0.007 rows=17.10 loops=1776)
+                            Output: t_1.from_bank, t_1.from_account, t_1.to_bank, t_1.to_account
+                            Index Cond: ((t_1.from_bank = h1_1.b) AND (t_1.from_account = h1_1.a))
+                            Heap Fetches: 0
+                            Index Searches: 1776
+                            Buffers: shared hit=10116
+  ->  Unique  (cost=201.48..284.36 rows=1931 width=64) (actual time=151.199..164.204 rows=5871.00 loops=1)
+        Output: h1.b, h1.a
+        Buffers: shared hit=34121
+        ->  Merge Append  (cost=201.48..274.70 rows=1931 width=64) (actual time=151.199..163.071 rows=11011.00 loops=1)
+              Sort Key: h1.b, h1.a
+              Buffers: shared hit=34121
+              ->  CTE Scan on h1  (cost=0.00..47.15 rows=1886 width=64) (actual time=0.025..0.240 rows=1776.00 loops=1)
+                    Output: h1.b, h1.a
+                    Filter: ((h1.b <> '070'::text) OR (h1.a <> '100428978'::text))
+                    Storage: Memory  Maximum Storage: 97kB
+                    Buffers: shared hit=4
+              ->  CTE Scan on h2  (cost=0.00..1.10 rows=44 width=64) (actual time=54.315..54.700 rows=3610.00 loops=1)
+                    Output: h2.b, h2.a
+                    Filter: ((h2.b <> '070'::text) OR (h2.a <> '100428978'::text))
+                    Storage: Memory  Maximum Storage: 196kB
+                    Buffers: shared hit=13884
+              ->  Unique  (cost=201.46..201.47 rows=1 width=17) (actual time=96.854..105.228 rows=5625.00 loops=1)
+                    Output: t.to_bank, t.to_account
+                    Buffers: shared hit=20233
+                    ->  Sort  (cost=201.46..201.46 rows=1 width=17) (actual time=96.851..99.755 rows=57732.00 loops=1)
+                          Output: t.to_bank, t.to_account
+                          Sort Key: t.to_bank, t.to_account
+                          Sort Method: quicksort  Memory: 3700kB
+                          Buffers: shared hit=20233
+                          ->  Nested Loop  (cost=0.43..201.45 rows=1 width=17) (actual time=0.043..32.695 rows=57732.00 loops=1)
+                                Output: t.to_bank, t.to_account
+                                Buffers: shared hit=20233
+                                ->  CTE Scan on h2 h2_1  (cost=0.00..0.88 rows=44 width=64) (actual time=0.001..5.828 rows=3610.00 loops=1)
+                                      Output: h2_1.b, h2_1.a
+                                      Storage: Memory  Maximum Storage: 196kB
+                                ->  Index Only Scan using transactions_from_idx on public.transactions t  (cost=0.43..4.55 rows=1 width=33) (actual time=0.004..0.006 rows=15.99 loops=3610)
+                                      Output: t.from_bank, t.from_account, t.to_bank, t.to_account
+                                      Index Cond: ((t.from_bank = h2_1.b) AND (t.from_account = h2_1.a))
+                                      Filter: ((t.to_bank <> '070'::text) OR (t.to_account <> '100428978'::text))
+                                      Heap Fetches: 0
+                                      Index Searches: 3610
+                                      Buffers: shared hit=20233
+Settings: plan_cache_mode = 'force_custom_plan'
+Planning Time: 0.488 ms
+Execution Time: 164.714 ms
