@@ -7,9 +7,10 @@ Postgres vs Neo4j on graph-style queries over financial transactions. The data i
 | Question | Answer | Details |
 |---|---|---|
 | Is a 100k sample meaningful? | No. Traversals do almost no work, and Neo4j's time is mostly driver overhead. | [`results/baseline_100k/`](results/baseline_100k/README.md), [`results/topology/`](results/topology/topology_report.md) |
-| Full dataset, default settings | Postgres wins random accounts and Q4; Neo4j wins hub traversals (Q2/Q3) and Q5. Postgres's Q4 hub numbers are distorted by its generic plan. | [`results/full_5m/default_plan/`](results/full_5m/default_plan/README.md) |
-| Full dataset, account-specific Postgres plans | Postgres Q4 on hubs falls from 1,517 to 2.4 ms; the rest is unchanged | [`results/full_5m/custom_plan/`](results/full_5m/custom_plan/README.md) |
+| Full dataset, default settings | Postgres wins every random-account query and Q1 on hubs; Neo4j wins Q2–Q4 on hubs and Q5. Postgres's Q4 hub time is inflated by its generic plan. | [`results/full_5m/default_plan/`](results/full_5m/default_plan/README.md) |
+| Full dataset, account-specific Postgres plans | Postgres Q4 on hubs falls from 1,517 to 2.4 ms. Random accounts cost Postgres about 0.5 ms more for planning; Q2, Q3 and Q5 barely change. | [`results/full_5m/custom_plan/`](results/full_5m/custom_plan/README.md) |
 | Why each engine wins where it does | Planner choices (walking direction, de-duplication method, distinct counting), not raw traversal speed | [`results/query_plan_analysis/`](results/query_plan_analysis/README.md) |
+| Can Neo4j's Q4 gap be closed? | Yes. Steering Neo4j to walk backward from the hub (`USING JOIN ON b`) cuts its Q4 hub times from 125–1,717 ms to 2.4–4.0 ms, the same range as Postgres | [`results/query_plan_analysis/neo4j_q4_optimization/`](results/query_plan_analysis/neo4j_q4_optimization/README.md) |
 
 ## Layout
 

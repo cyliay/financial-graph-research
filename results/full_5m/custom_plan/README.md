@@ -27,7 +27,7 @@ Both engines returned identical results on every query and every account. Files 
 
 ## What this shows
 
-- **Q4 on hubs was a planner effect.** With account-specific plans, Postgres takes 2.4 ms against Neo4j's 144 ms (p95 5.9 ms, down from 12,686 ms). All five hubs have 0 cycles. The query plans weren't inspected, so why Postgres finishes so much sooner here is untested.
+- **Q4 on hubs was a planner effect.** With account-specific plans, Postgres takes 2.4 ms against Neo4j's 144 ms (p95 5.9 ms, down from 12,686 ms). All five hubs have 0 cycles. [`../../query_plan_analysis/reports/q4.md`](../../query_plan_analysis/reports/q4.md) explains why from the execution plans: the account-specific plan starts from the hub's few incoming transfers and stops early.
 - **Q2 and Q3 on hubs didn't change.** Neo4j stays about 6× faster on multi-hop reach from hubs.
 - **Random accounts cost Postgres about 0.5 ms more per query.** Postgres now plans every execution, which takes about as long as the query itself. Postgres still beats Neo4j on random accounts, by a smaller margin.
 - **Q5 didn't change:** Neo4j is 2.4× faster.

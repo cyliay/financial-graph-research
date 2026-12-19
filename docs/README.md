@@ -28,4 +28,4 @@ Open `docs/index.html` in a browser, or serve the folder:
 
 ## Publish on GitHub Pages
 
-In the repository settings, go to **Pages** and set the source to the `master` branch, folder `/docs`. The evidence links point to `https://github.com/cyliay/financial-graph-research`, which is set in `REPO` at the top of `app.js`.
+The workflow `.github/workflows/deploy-website.yml` publishes the site on every push to `master` that changes `docs/`, `results/` or the benchmark script. One-time setup: in the repository settings, go to **Pages** and set the source to **GitHub Actions**. The evidence links point to `https://github.com/cyliay/financial-graph-research`, which is set in `REPO` at the top of `app.js`.
